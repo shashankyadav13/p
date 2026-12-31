@@ -40,3 +40,6 @@
 @media(max-height:650px){.lock-rule{height:20px;margin-bottom:15px}.lock-copy{margin-bottom:18px}.lock-bottom{margin-top:18px}.opening-foot{bottom:26px}.opening .begin{margin-top:24px}}
 .opening-note{bottom:auto;top:auto}
 @media(max-height:600px){.opening-note{display:block;font-size:8px;line-height:1.4;margin-top:10px}.opening-title h1{font-size:clamp(42px,11vw,58px);margin:12px 0}.opening-title p{font-size:7px}.opening-line{height:20px;margin-top:8px}.opening .begin{margin-top:20px}}
+
+/* Tunnel fallback when WebGL2 is unavailable. */
+#lightfall-root{background:radial-gradient(ellipse at center,#17233b 0%,#0b101d 55%,#080b13 100%)}
