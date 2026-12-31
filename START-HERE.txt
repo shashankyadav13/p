@@ -1,0 +1,21 @@
+GITHUB PAGES + SIMPLE PASSWORD SCREEN + EMAIL BACKEND
+
+IMPORTANT: The password screen is cosmetic only. Its password is in a public JavaScript file, and all photos, film files and text are public and downloadable. It is NOT encryption or real access control. Anyone who knows the address can bypass it. A public Netlify deployment of this project also exposes the site files. Do not store passwords used elsewhere, API keys, or other secrets in the repository.
+
+1. Extract the ZIP. Open public/js/site-settings.js in Notepad. Replace CHANGE-ME with a unique simple password used only for this gift. Leave the quote marks intact; use letters and numbers to avoid breaking the JavaScript. Anyone can read it. Save the file.
+2. Create a public GitHub repository and upload ALL the project files, including the hidden .github folder. The workflow .github/workflows/pages.yml is required. Browser upload may hide dotfiles; use GitHub Desktop to commit and push the entire extracted folder, or create the workflow file using GitHub's web interface. Set the default branch to main.
+3. On GitHub open Settings > Pages > Build and deployment > Source, and select GitHub Actions. A push to main should run the workflow; otherwise run Deploy film to GitHub Pages from Actions. Find the URL in Settings > Pages after the workflow finishes. Check the film loads. There is no working email until the remaining setup is complete.
+4. Connect this repository to Netlify and deploy using netlify.toml. This creates a Netlify URL and the serverless function. Do not put secrets in GitHub. The Netlify site also publicly exposes the film, independently of the GitHub Pages password screen.
+5. In Resend, verify a domain you control and create a sender at that domain and an API key. Receiving Gmail can be any confirmed Gmail address. A domain may cost money; check provider limits and policies. In Upstash, create Redis and get the REST URL and token.
+6. In Netlify > project configuration > environment variables, privately set all of:
+   RESEND_API_KEY, WISH_TO_EMAIL, WISH_FROM_EMAIL,
+   UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN,
+   RATE_LIMIT_SECRET (a long randomly generated secret),
+   ALLOWED_ORIGIN (e.g. https://yourname.github.io ; exactly the origin, no repository path or trailing slash).
+   Redeploy Netlify so the function sees the variables. Do not send your keys to an assistant or commit them.
+7. In public/js/site-settings.js set emailEndpoint to your Netlify URL plus /.netlify/functions/submit-wish, for example https://your-site.netlify.app/.netlify/functions/submit-wish. Commit and push again to rebuild Pages. Do not include a trailing slash after submit-wish.
+8. Open the GitHub Pages site and submit a real test through EACH form. Confirm both arrive in Gmail; check spam and provider logs. Success on the page means the provider accepted the request, not guaranteed delivery. Before sharing, test on a real iPhone if possible. The recipient never needs Gmail or WhatsApp to submit.
+
+The backend only allows requests from ALLOWED_ORIGIN and applies rate limits, but CORS is not authentication: direct clients can forge an Origin header. Do not use this backend to protect confidential data. Netlify, Upstash, and Resend process submissions. The form tells the recipient her words are sent to the creator.
+
+See README.md for film, media, autoplay, reduced-motion and privacy details. The README's same-origin backend instructions are superseded by the cross-origin setup above. GitHub Pages and Netlify free-tier terms may change; confirm limits and possible charges.

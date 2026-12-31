@@ -1,0 +1,1 @@
+{"name":"if-you-could-see-film","private":true,"scripts":{"build:components":"esbuild components/film-react.jsx --bundle --minify --format=iife --loader:.jsx=jsx --define:process.env.NODE_ENV=\"production\" --outfile=public/js/reactbits.js"},"dependencies":{"react":"19.2.0","react-dom":"19.2.0"},"devDependencies":{"esbuild":"0.25.12"}}
