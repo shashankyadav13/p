@@ -153,7 +153,7 @@
     }
   });
 }
-})();
   wireForm('#wish-form','#wish','#wish-status','#send','#website','WISH','A wish for 2027:');
   wireForm('#message-form','#message','#message-status','#send-message','#message-website','MESSAGE','A message for you:');
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('./sw.js').catch(() => {});
+})();
