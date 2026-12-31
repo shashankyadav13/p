@@ -53,7 +53,7 @@ window.createPortrait = async function createPortrait(canvas, src, settings) {
 // Re-rasterise the same sampled words at screen resolution during the close-up.
 // This is still the exact same word portrait, not an overlay of the photograph.
 window.drawPortraitDetail = function(canvas, data, scale, tx, ty) {
-  const rect=canvas.getBoundingClientRect(), dpr=Math.min(window.devicePixelRatio||1,2);
+  const rect=canvas.getBoundingClientRect(), dpr=Math.min(window.devicePixelRatio||1,1.25);
   const width=Math.max(1,Math.round(rect.width*dpr)), height=Math.max(1,Math.round(rect.height*dpr));
   if(canvas.width!==width || canvas.height!==height){canvas.width=width;canvas.height=height}
   const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);

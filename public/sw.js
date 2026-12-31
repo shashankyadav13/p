@@ -1,5 +1,5 @@
 // Cache film assets only. Do not intercept video range requests or wish submissions.
-const CACHE='see-color-gated-v7';
+const CACHE='see-color-gated-v8';
 const assets=['./','./index.html','./css/fonts.css','./css/main.css','./js/site-settings.js','./js/password-wall.js','./js/config.js','./js/portrait.js','./js/main.js','./js/reactbits.js','./js/reactbits.css','./assets/images/portrait.png','./assets/audio/dooron-dooron.mp3','./assets/images/bouquet-still.jpg','./assets/bouquet.html',...Array.from({length:6},(_,i)=>`./assets/fonts/font-${i}.woff2`)];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(assets)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>(key.startsWith('see-what-i-see-')||key.startsWith('see-lightfall-film-')||key.startsWith('see-letter-film-')||key.startsWith('see-checkpoints-film-')||key.startsWith('see-color-film-'))&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
