@@ -20,6 +20,7 @@ function Flap(){
   const [cue,setCue]=useState({text:'',serial:0});
   useEffect(()=>{const handler=e=>setCue(prev=>({text:e.detail.text||'',serial:prev.serial+1}));window.addEventListener('film-cue-change',handler);return()=>window.removeEventListener('film-cue-change',handler)},[]);
   const hands=cue.text.includes('🫶🏻'), lines=linesFor(cue.text.replace('🫶🏻','').trim());
+  if(cue.text.length > 75) return <div className="flap-lines" aria-hidden="true">{lines.map((line,i)=><div className="flap-row quiet-line" key={`${cue.serial}-${i}`}>{line}{hands && i===lines.length-1 && <span className="hands-emoji">🫶🏻</span>}</div>)}</div>;
   return <div className="flap-lines" aria-hidden="true">{lines.map((line,i)=><div className="flap-row" key={`${cue.serial}-${i}`}><SplitFlapText text={line} padTo={0} align="center" tileStyle="minimal" textColor="#f2e9dc" flipDuration={0.08} flipsPerChar={4} stagger={0.012} intro loop={false} gap=".005em" fontSize="clamp(16px, 3.6vw, 33px)" depth={0.15}/>{hands && i===lines.length-1 && <span className="hands-emoji">🫶🏻</span>}</div>)}</div>;
 }
 createRoot(document.getElementById('lightfall-root')).render(<Background/>);

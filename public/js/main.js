@@ -29,7 +29,7 @@
   let lastPercent=-1;
   function updateProgress(value){const p=clamp(value/TOTAL),percent=Math.round(p*100);timelineFill.style.width=`${p*100}%`;if(percent!==lastPercent){lastPercent=percent;timelineTrack.setAttribute('aria-valuenow',String(percent))}markers.forEach(marker=>marker.dot.classList.toggle('passed',value>=marker.time-.5))}
 
-  const scatter=Array.from({length:innerWidth<600?650:1400},(_,i)=>{
+  const scatter=Array.from({length:innerWidth<600?420:1000},(_,i)=>{
     const random=n=>{const x=Math.sin((i+1)*n)*43758.5453;return x-Math.floor(x)};
     return {sx:random(32.231),sy:random(47.719),tx:.02+random(77.171)*.96,ty:.02+random(41.353)*.96,j:random(18.31),seed:random(9.741)};
   });
@@ -39,7 +39,8 @@
   // Thousands of the same words begin scattered across the entire screen.
   // Their destinations correspond to luminance samples in the real word portrait.
   function drawFlow(t){
-    const p=clamp((t-PORTRAIT_START)/12);
+    const elapsed=t-PORTRAIT_START, dispersing=elapsed>=45&&elapsed<54;
+    const p=dispersing?1-clamp((elapsed-45)/9):clamp(elapsed/12);
     if(p<=0||p>=1||reduced.matches||!portraitData){flow.style.opacity='0';return}
     const rect=flow.getBoundingClientRect(),target=frame.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,1.5),w=rect.width,h=rect.height;
     if(flow.width!==Math.round(w*d)||flow.height!==Math.round(h*d)){flow.width=Math.round(w*d);flow.height=Math.round(h*d)}
@@ -53,27 +54,30 @@
       const packed=portraitData.colors[cell];
       const blend=convergence*.85, mix=(base,channel)=>Math.round(base+(channel-base)*blend);
       ctx.fillStyle=`rgb(${mix(233,(packed>>>16)&255)},${mix(223,(packed>>>8)&255)},${mix(206,packed&255)})`;
-      const dx=(target.left-rect.left)+part.tx*target.width,dy=(target.top-rect.top)+part.ty*target.height;
+      const dx=dispersing?part.tx*w:(target.left-rect.left)+part.tx*target.width,dy=dispersing?part.ty*h:(target.top-rect.top)+part.ty*target.height;
       const drift=(1-convergence)*Math.sin(p*4+part.seed*6)*w*.008;
       const x=part.sx*w+(dx-part.sx*w)*convergence+drift,y=part.sy*h+(dy-part.sy*h)*convergence;
       ctx.globalAlpha=(.10+.35*Math.max(value,.18))*fadeOut*warmup;ctx.save();ctx.translate(x,y);ctx.rotate((part.seed-.5)*.35*(1-convergence));ctx.fillText('I LOVE YOU',0,0);ctx.restore();
     }
     ctx.globalAlpha=1;
   }
+  let lastDetailDraw=0;
   function draw(t){
     updateProgress(t);setCue(t);point.style.opacity=(t<20?envelope(t,.4,19,2.3)*.75:0);
     let bg=t<2?0:t<PORTRAIT_START-4?.7:t<PORTRAIT_START?.7*(1-ease((t-(PORTRAIT_START-4))/4)):t<PORTRAIT_END?0:t<PORTRAIT_END+5?ease((t-PORTRAIT_END)/5)*.7:t<BOUQUET_START?.7:t<BOUQUET_END?0:.65;
     atmosphere.style.opacity=bg;lightfall(playing&&!document.hidden&&bg>.02);
     const pending=t>=PORTRAIT_START-1&&t<PORTRAIT_START&&portraitState==='loading';
     const inPortrait=t>=PORTRAIT_START&&t<PORTRAIT_END;
-    let pa=pending?.7:inPortrait?Math.min(ease((t-PORTRAIT_START)/2),ease((PORTRAIT_END-t)/4)):0;portraitScene.style.opacity=pa;
+    const z=t-PORTRAIT_START;
+    let pa=pending?.7:inPortrait?Math.min(ease(z/2),ease((PORTRAIT_END-t)/4)):0;
+    if(!reduced.matches && z>=45)pa*=1-ease((z-45)/3);portraitScene.style.opacity=pa;
     const assemble=reduced.matches?1:ease((t-PORTRAIT_START)/12);
     portrait.style.maskImage='radial-gradient(ellipse at center, #000 62%, transparent 100%)';portrait.style.webkitMaskImage=portrait.style.maskImage;portrait.style.opacity=String(ease((assemble-.55)/.45));
     musicToggle.hidden=!started||inPortrait;drawFlow(t);
-    const z=t-PORTRAIT_START;let p=z<16?0:z<37?ease((z-16)/21):z<45?1:z<54?1-ease((z-45)/9):0;if(reduced.matches)p=0;
+    let p=z<16?0:z<37?ease((z-16)/21):z<54?1:0;if(reduced.matches)p=0;
     const zoom=1+(Math.max(1,Math.min(30,Number(c.portrait.zoom)||19))-1)*p,eyeX=Math.max(0,Math.min(1,c.eye.x/100)),eyeY=Math.max(0,Math.min(1,c.eye.y/100));
     const tx=(-(zoom-1)*eyeX+(.5-eyeX)*p)*100,ty=(-(zoom-1)*eyeY+(.5-eyeY)*p)*100;portrait.style.transform=`translate(${tx}%, ${ty}%) scale(${zoom})`;
-    const detailOpacity=portraitData&&pa>0?ease((zoom-3)/3):0;detail.style.opacity=detailOpacity;if(detailOpacity>0)window.drawPortraitDetail(detail,portraitData,zoom,tx,ty);
+    const detailOpacity=portraitData&&pa>0?ease((zoom-3)/3):0;detail.style.opacity=detailOpacity;if(detailOpacity>0 && (performance.now()-lastDetailDraw>33)){window.drawPortraitDetail(detail,portraitData,zoom,tx,ty);lastDetailDraw=performance.now()}
     const inBouquet=t>=BOUQUET_START&&t<BOUQUET_END;if(inBouquet&&!bouquetLoaded){bouquetLoaded=true;if(reduced.matches)bouquet.classList.add('still');else bouquetFrame.src='assets/bouquet.html'}
     bouquet.style.opacity=inBouquet?Math.min(ease((t-BOUQUET_START)/2),ease((BOUQUET_END-t)/2)):0;
     if(!inBouquet&&bouquetLoaded){bouquetFrame.removeAttribute('src');bouquetLoaded=false;bouquet.classList.remove('still')}

@@ -24,7 +24,7 @@ window.createPortrait = async function createPortrait(canvas, src, settings) {
   let y = 0, line = 0;
   await new Promise((resolve) => {
     function batch() {
-      const stop = Math.min(height, y + row * 20);
+      const stop = Math.min(height, y + row * (innerWidth < 600 ? 3 : 8));
       for (; y < stop; y += row, line++) {
         for (let x = -(line%4)*advance*.25, column = 0; x < width; x += advance, column++) {
           const char = phrase[column % phrase.length]; if (char === ' ') continue;
@@ -42,7 +42,7 @@ window.createPortrait = async function createPortrait(canvas, src, settings) {
           context.fillText(char,x,y);context.fillText(char,x+advance*.34,y);context.fillText(char,x+advance*.68,y);
         }
       }
-      if (y < height) setTimeout(batch,0); else resolve();
+      if (y < height) setTimeout(batch,12); else resolve();
     }
     batch();
   });
