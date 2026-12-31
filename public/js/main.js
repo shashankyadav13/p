@@ -97,7 +97,60 @@
   video.addEventListener('timeupdate',()=>{if(videoActive)updateProgress(END+Math.min(VIDEO_SECONDS,video.currentTime||0))});
   document.addEventListener('visibilitychange',()=>{if(document.hidden){wasPlaying=playing;if(playing){playing=false;cancelAnimationFrame(raf);last=0}videoWasPlaying=videoActive&&!video.paused;if(videoWasPlaying)video.pause();if(!song.paused)song.pause();lightfall(false)}else{if(wasPlaying){wasPlaying=false;play()}else if(!$('#wish-scene').hidden)lightfall(true);if(videoWasPlaying){videoWasPlaying=false;attemptVideo()}else if(!videoActive)resumeMusic()}});
   draw(0);
-  function wireForm(formId,inputId,statusId,buttonId,trapId,label,prefix){$(formId).addEventListener('submit',async e=>{e.preventDefault();const text=$(inputId).value.trim(),status=$(statusId),button=$(buttonId);if(!text){status.textContent='Please write something before sending.';return}button.disabled=true;button.textContent='SENDING…';status.textContent='Sending…';try{const response=await fetch(window.SITE_SETTINGS.emailEndpoint || '/.netlify/functions/submit-wish',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({wish:prefix+'\n\n'+text,website:$(trapId).value})});let data={};try{data=await response.json()}catch{}if(!response.ok)throw new Error(data.error||'Your message could not be sent. Please try again.');status.textContent=label==='WISH'?'Some wishes deserve to be kept.':'Your message has found its way. ✦';$(inputId).value=''}catch(err){status.textContent=err.message||'Your message could not be sent. Please try again.'}finally{button.disabled=false;button.innerHTML=`SEND MY ${label} <span>✦</span>`}})}
-  wireForm('#wish-form','#wish','#wish-status','#send','#website','WISH','A wish for 2027:');wireForm('#message-form','#message','#message-status','#send-message','#message-website','MESSAGE','A message for you:');
-  if('serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+ function wireForm(formId, inputId, statusId, buttonId, trapId, label, prefix) {
+  $(formId).addEventListener('submit', async e => {
+    e.preventDefault();
+
+    const input = $(inputId);
+    const status = $(statusId);
+    const button = $(buttonId);
+    const text = input.value.trim();
+
+    if (!text) {
+      status.textContent = 'Please write something before sending.';
+      return;
+    }
+
+    if (!window.WEB3FORMS_KEY) {
+      status.textContent = 'Sending is not configured yet.';
+      return;
+    }
+
+    button.disabled = true;
+    button.textContent = 'SENDING…';
+    status.textContent = 'Sending…';
+
+    try {
+      const response = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({
+          access_key: window.WEB3FORMS_KEY,
+          subject: label === 'WISH' ? 'A wish for 2027' : 'A message for you',
+          message: prefix + '\n\n' + text,
+          botcheck: $(trapId).value
+        })
+      });
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || 'Could not send. Please try again.');
+      }
+
+      status.textContent = label === 'WISH'
+        ? 'Some wishes deserve to be kept.'
+        : 'Your message has found its way. ✦';
+      input.value = '';
+    } catch (error) {
+      status.textContent = error.message || 'Could not send. Please try again.';
+    } finally {
+      button.disabled = false;
+      button.innerHTML = `SEND MY ${label} <span>✦</span>`;
+    }
+  });
+}
 })();
